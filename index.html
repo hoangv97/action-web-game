@@ -1,0 +1,82 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <!-- The page may only talk to its own server. See src/vision/webcam/networkGuard.ts -->
+    <meta http-equiv="Content-Security-Policy" content="connect-src 'self' blob: data:" />
+    <link rel="icon" href="data:," />
+    <title>Motion Games</title>
+  </head>
+  <body>
+    <main>
+      <div id="stage"></div>
+      <section class="player p1" aria-label="Player 1">
+        <h2>P1</h2>
+        <p id="p1-move" class="move" role="status"></p>
+        <p id="p1-state" class="state"></p>
+        <p class="keys">
+          <kbd>F</kbd> jab <kbd>G</kbd> cross <kbd>R</kbd> kick<br />
+          Hold <kbd>Q</kbd> hook <kbd>E</kbd> uppercut <kbd>C</kbd> body<br />
+          <kbd>S</kbd> guard <kbd>A</kbd> <kbd>D</kbd> <kbd>X</kbd> dodge
+        </p>
+      </section>
+      <section class="player p2" aria-label="Player 2">
+        <h2>P2</h2>
+        <p id="p2-move" class="move" role="status"></p>
+        <p id="p2-state" class="state"></p>
+        <p class="keys">
+          <kbd>K</kbd> jab <kbd>L</kbd> cross <kbd>P</kbd> kick<br />
+          Hold <kbd>U</kbd> hook <kbd>O</kbd> uppercut <kbd>M</kbd> body<br />
+          <kbd>↓</kbd> guard <kbd>←</kbd> <kbd>→</kbd> <kbd>Right Shift</kbd> dodge
+        </p>
+      </section>
+      <p id="phase" role="status"></p>
+
+      <section id="report" aria-labelledby="report-title" hidden>
+        <h2 id="report-title"></h2>
+        <table>
+          <thead>
+            <tr><th>Move</th><th>Seen</th><th>Named correctly</th></tr>
+          </thead>
+          <tbody id="report-rows"></tbody>
+        </table>
+        <p id="report-note"></p>
+      </section>
+
+      <section id="panel" aria-label="Tracking lab">
+        <canvas id="overlay" width="400" height="225" role="img" aria-label="What tracking sees"></canvas>
+        <div class="controls">
+          <p>
+            <button id="use-camera" type="button">Use camera</button>
+            <label>Players <select id="players"><option>2</option><option>1</option></select></label>
+            <label>Model <select id="model"><option>full</option><option>lite</option><option>heavy</option></select></label>
+            <label>Run on <select id="delegate"><option>GPU</option><option>CPU</option></select></label>
+            <label>Picture <select id="resolution"><option value="720">720p</option><option value="480">480p</option></select></label>
+          </p>
+          <p>
+            <button id="use-simulator" type="button">Use keyboard</button>
+            <button id="load" type="button">Open recording</button>
+            <input id="file" type="file" accept="application/json,.json" hidden />
+            <button id="record" type="button" disabled>Record</button>
+          </p>
+          <p>
+            <button id="calibrate" type="button">Calibrate again</button>
+            <label>P1 stance <select id="p1-stance"><option value="auto">auto</option><option value="left">left hand leads</option><option value="right">right hand leads</option></select></label>
+            <label>P2 stance <select id="p2-stance"><option value="auto">auto</option><option value="left">left hand leads</option><option value="right">right hand leads</option></select></label>
+          </p>
+          <p>
+            <button id="trial" type="button" disabled>Start trial</button>
+            <label>Length <select id="trial-length"><option value="1">full, 7 min</option><option value="0.2">short, 2 min</option></select></label>
+          </p>
+          <p>Clear the floor and keep an arm's length plus a gap between players. Punch and kick towards the screen, never at each other.</p>
+          <p id="mode"></p>
+          <p id="stats"></p>
+        </div>
+        <ol id="log" aria-label="Detected moves"></ol>
+      </section>
+      <p id="error" role="alert" hidden></p>
+    </main>
+    <script type="module" src="/src/main.ts"></script>
+  </body>
+</html>

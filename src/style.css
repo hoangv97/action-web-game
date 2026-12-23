@@ -1,0 +1,92 @@
+:root {
+  color: #f4efe6;
+  background: #232838;
+  font-family: system-ui, sans-serif;
+  color-scheme: dark;
+}
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+body { margin: 0; }
+main {
+  display: grid;
+  grid-template-rows: minmax(0, 1fr) auto;
+  height: 100dvh;
+}
+#stage { min-height: 0; overflow: hidden; }
+#stage canvas { display: block; }
+
+.player { position: fixed; top: 1.25rem; width: min(20rem, 44vw); }
+.p1 { left: 1.5rem; }
+.p2 { right: 1.5rem; text-align: right; }
+.player h2 { margin: 0; font-size: 1.5rem; }
+.p1 h2 { color: #ff6b3d; }
+.p2 h2 { color: #2fa8e0; }
+.move { min-height: 2.4rem; margin: 0; font-size: 1.75rem; font-weight: 700; }
+.state { min-height: 1.5rem; margin: 0; font-weight: 700; }
+.keys { display: none; margin: 0; line-height: 1.8; }
+.simulated .keys { display: block; }
+kbd {
+  padding: 0.1rem 0.4rem;
+  border-radius: 0.25rem;
+  background: #f4efe6;
+  color: #232838;
+  font: inherit;
+  font-size: 0.85rem;
+  font-weight: 700;
+}
+#phase {
+  position: fixed;
+  top: 1.25rem;
+  left: 25%;
+  right: 25%;
+  margin: 0;
+  font-size: clamp(1.25rem, 2.6vw, 2.5rem);
+  font-weight: 700;
+  text-align: center;
+}
+
+#panel {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1.3fr) minmax(0, 1fr);
+  gap: 1.25rem;
+  padding: 0.75rem 1rem;
+  background: #171a26;
+  font-size: 0.85rem;
+}
+#overlay { width: 280px; height: auto; align-self: start; }
+.controls p { display: flex; flex-wrap: wrap; align-items: center; gap: 0.4rem 0.9rem; margin: 0 0 0.45rem; }
+button, select { font: inherit; }
+button {
+  padding: 0.3rem 0.7rem;
+  border: 0;
+  border-radius: 0.25rem;
+  background: #f4efe6;
+  color: #232838;
+  font-weight: 700;
+  cursor: pointer;
+}
+button:hover:not(:disabled) { background: #ffd23f; }
+button:disabled { opacity: 0.45; cursor: default; }
+:focus-visible { outline: 3px solid #ffd23f; outline-offset: 2px; }
+#stats { min-height: 2.4em; font-variant-numeric: tabular-nums; }
+#log { height: 12.5rem; margin: 0; padding: 0; overflow-y: auto; list-style: none; line-height: 1.5; }
+
+#report {
+  position: fixed;
+  top: 5rem;
+  left: 50%;
+  translate: -50% 0;
+  padding: 1rem 1.25rem;
+  max-width: 34rem;
+  background: #f4efe6;
+  color: #232838;
+}
+#report h2 { margin: 0 0 0.5rem; font-size: 1.25rem; }
+#report table { width: 100%; border-collapse: collapse; font-variant-numeric: tabular-nums; }
+#report :is(th, td) { padding: 0.2rem 1rem 0.2rem 0; text-align: left; }
+#report-note { margin: 0.5rem 0 0; font-size: 0.85rem; }
+#error { position: fixed; inset: 35% 0 auto; margin: 0; padding: 1rem; background: #b83a1b; text-align: center; }
+@media (max-width: 900px) {
+  .simulated .keys { display: none; }
+  #panel { grid-template-columns: 1fr; max-height: 50dvh; overflow-y: auto; }
+}
