@@ -2,7 +2,7 @@
 
 [Back to README](../README.md) · Types are defined in [architecture](02-architecture.md#shared-types)
 
-This describes the intended extension points. M3b and M6 prove that they work.
+Both ways of extending have been tried: Dodge Ball was added without changing `src/core/` or `src/vision/`, and lesson 11 with only a data file and its index line.
 
 ## Adding a game
 
@@ -15,45 +15,31 @@ The menu, camera setup, calibration, pause, results screen and player tracking c
 
 ### Example: Dodge Ball
 
-Balls fly at the players, who lean or duck out of the way. The last player standing wins.
+The smallest complete game in the project is `src/games/dodgeball/`: about 100 lines of rules and 150 for everything else. Its definition is all that the platform needs:
 
 ```ts
 // src/games/dodgeball/index.ts
 export const dodgeball: GameDefinition = {
   id: 'dodgeball',
   title: 'Dodge Ball',
+  summary: 'Lean and duck. Three hits and you are out.',
   players: { min: 1, max: 2 },
   body: 'upper',
   gestures: ['dodge'],
   modes: [
     { id: 'versus', title: '2 players', players: { min: 2, max: 2 } },
-    { id: 'solo', title: 'Survival', players: { min: 1, max: 1 } },
+    { id: 'solo', title: '1 player', players: { min: 1, max: 1 } },
   ],
-  create: (ctx, mode) => new DodgeballGame(ctx, mode),
+  create: (ctx) => new DodgeballGame(ctx),
 };
-```
-
-```ts
-// src/games/dodgeball/game.ts
-class DodgeballGame implements Game {
-  private rules: DodgeballRules;
-  private view: DodgeballView;
-
-  constructor(ctx: GameContext, mode: GameModeId) {
-    this.rules = new DodgeballRules(ctx.rng, mode);
-    this.view = new DodgeballView(ctx);
-  }
-  update(dt: number, players: PlayerInput[]) { this.rules.step(dt, players); }
-  render(alpha: number) { this.view.draw(this.rules.state, alpha); }
-  result() { return this.rules.result; }
-  dispose() { this.view.dispose(); }
-}
 ```
 
 ```ts
 // src/games/registry.ts
 export const games: GameDefinition[] = [boxing, penalty, dodgeball];
 ```
+
+A mode can offer choices, such as lessons or difficulty levels, with `options`. The chosen id is passed to `create`.
 
 ### If the game needs a new gesture
 
@@ -64,7 +50,7 @@ Add a detector in `src/gestures/`, its name to `GestureId`, its event to `Gestur
 - [ ] Rules do not import Three.js or anything from `vision/`
 - [ ] `body` matches what the game really needs to see
 - [ ] Randomness uses `ctx.rng`
-- [ ] `dispose()` frees everything the view created
+- [ ] `dispose()` stops anything the game started. The platform frees everything in the scene
 - [ ] A simulated match reaches a result in tests
 - [ ] The scene is inside the [low-poly budget](07-art-direction.md#budgets)
 - [ ] Players never need to move towards each other
@@ -100,24 +86,23 @@ In a `react` step, the coach attacks and any defence that works in a real match 
 ### Example: lesson 11
 
 ```ts
-// src/games/boxing/lessons/11-body-head.ts
-export const bodyHead: Lesson = {
-  id: 'body-head',
+// src/games/boxing/lessons/11-low-high.ts
+export const lowHigh: Lesson = {
+  id: 'low-high',
   title: 'Low then high',
   summary: 'Draw the guard down, then go over the top.',
   order: 11,
   steps: [
     { kind: 'demo', move: 'jab-body', text: 'Bend your knees and jab to the body.' },
-    { kind: 'repeat', sequence: ['jab-body'], reps: 6, tip: 'Finish below chest height.' },
     { kind: 'repeat', sequence: ['jab-body', 'cross'], reps: 6, tip: 'Come up as you throw the cross.' },
-    { kind: 'timed', pool: [['jab-body', 'cross'], ['cross-body', 'hook-left']], seconds: 30, paceMs: 2500 },
+    { kind: 'timed', pool: [['jab-body', 'cross'], ['cross-body', 'hook-left']], seconds: 30, paceMs: 2800 },
   ],
 };
 ```
 
 ```ts
 // src/games/boxing/lessons/index.ts
-export const lessons: Lesson[] = [/* lessons 1 to 10 */ bodyHead];
+export const lessons: Lesson[] = [/* lessons 1 to 10 */ lowHigh];
 ```
 
 ### What the tests check for every lesson

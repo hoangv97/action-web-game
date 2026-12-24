@@ -9,7 +9,8 @@
     <title>Motion Games</title>
   </head>
   <body>
-    <main>
+    <main id="app"></main>
+    <template id="lab-template">
       <div id="stage"></div>
       <section class="player p1" aria-label="Player 1">
         <h2>P1</h2>
@@ -47,6 +48,7 @@
       <section id="panel" aria-label="Tracking lab">
         <canvas id="overlay" width="400" height="225" role="img" aria-label="What tracking sees"></canvas>
         <div class="controls">
+          <p><a href="#">Back to the games</a></p>
           <p>
             <button id="use-camera" type="button">Use camera</button>
             <label>Players <select id="players"><option>2</option><option>1</option></select></label>
@@ -76,7 +78,7 @@
         <ol id="log" aria-label="Detected moves"></ol>
       </section>
       <p id="error" role="alert" hidden></p>
-    </main>
+    </template>
     <script type="module" src="/src/main.ts"></script>
   </body>
 </html>

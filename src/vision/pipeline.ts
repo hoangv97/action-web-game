@@ -128,7 +128,8 @@ class PlayerReader {
   }
 
   read(raw: RawPose | null, present: boolean, { aspect, timeMs }: PoseFrame): PlayerInput | null {
-    const still = { id: this.id, present, guard: this.guard.active && present, lean: { x: 0, y: 0 }, events: [] };
+    const { lead } = this.calibration;
+    const still = { id: this.id, present, lead, guard: this.guard.active && present, lean: { x: 0, y: 0 }, events: [] };
     const hands = { left: { x: 0, y: 0 }, right: { x: 0, y: 0 } };
     if (!raw) return this.pose && { ...still, hands, pose: this.pose };
 
@@ -152,6 +153,7 @@ class PlayerReader {
       id: this.id,
       present,
       pose: this.pose,
+      lead,
       guard: uses('guard') && this.guard.update(signals),
       lean: leanOf(signals),
       hands,

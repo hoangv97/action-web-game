@@ -27,7 +27,7 @@ Needs the upper body in view. Both players face the screen and punch towards it,
 - Three rounds of 60 seconds, 20 seconds of rest between them
 - 100 health and 100 stamina each
 - Win by knockout at 0 health, otherwise by total damage dealt. Equal damage is a draw
-- Stamina recovers when not punching, faster in guard. At low stamina, punches do half damage
+- Stamina recovers when not punching, faster in guard. A punch without enough stamina, or thrown before that hand has recovered, does half damage
 
 ## Punches
 
@@ -51,7 +51,7 @@ Needs the upper body in view. Both players face the screen and punch towards it,
 | Dodge left or right | Avoids straight punches and uppercuts |
 | Dodge down | Avoids jabs, crosses, straights and hooks to the head; uppercuts still land |
 
-Each punch has a short travel time on screen, so the other player can react. The dodge window includes the measured camera delay.
+Each punch takes 0.28 seconds to arrive, plus the measured camera delay, so the other player can react. Guard does not protect the body. The computer shows a warning before each of its punches.
 
 ## Combos
 
@@ -85,6 +85,7 @@ Pick a lesson from a list and train with a low-poly coach holding pads. One play
 | 8 | Defence | Guard and dodge when the coach attacks |
 | 9 | Combos | Jab-cross-hook, body shot-uppercut |
 | 10 | Pad work | 60 seconds of random calls, mixing everything |
+| 11 | Low then high | Body shot, then head |
 
 **Flow:** the coach demonstrates, the player copies at their own pace, then a timed drill, then the result. Lessons may leave out parts that do not fit; lesson 1 has holds in place of a timed drill, for example.
 
@@ -98,7 +99,9 @@ Pick a lesson from a list and train with a low-poly coach holding pads. One play
 | 2 | 70% |
 | 3 | 90% |
 
-**Two players:** each step moves on when both are done, or 10 seconds after the first finishes.
+**Two players:** each step moves on when both are done, or 10 seconds after the first finishes. The moves that were left count as mistakes.
+
+**Stuck:** a step also ends after 90 seconds, so a move the camera cannot see never blocks a lesson.
 
 **Progress:** best stars per lesson are saved on the device for the machine as a whole, since there are no accounts. All lessons are open from the start. Before the first match, new players are offered lesson 1.
 
@@ -141,3 +144,14 @@ The camera sits behind the kicker, looking at the goal. The keeper player's avat
 ## Solo
 
 The player alternates between kicking against a computer keeper and saving shots from a computer kicker. Three difficulty levels.
+
+# Dodge Ball
+
+| Mode | Players |
+|---|---|
+| Versus | 2 |
+| Solo | 1 |
+
+Needs the upper body in view. Balls fly at every player at the same moment. Lean away from a ball at one side, and duck under a bar. Three hits and you are out. The balls get faster and more frequent for 75 seconds.
+
+With two players, the last one standing wins; if both go out on the same ball, it is a draw. Alone, the number of dodges is the score, and the best is saved.

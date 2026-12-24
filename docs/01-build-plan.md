@@ -20,6 +20,7 @@ Two people play motion-controlled games together using one ordinary webcam. The 
 
 - Boxing: versus, solo and practice modes
 - Penalty shootout: versus and solo modes
+- Dodge Ball, a small game that proves new games are cheap to add
 - Camera setup, calibration and automatic pause when a player is lost
 - Simulated input, so everything can be developed without a camera
 
@@ -30,6 +31,8 @@ Online play, phones and tablets, accounts, more than two players, gesture-contro
 ## Milestones
 
 Each milestone ends with something that can be run and checked.
+
+**Status: M0 to M6 are built and pass their tests with simulated players.** The parts that need a camera, a GPU or real people are still open: the M1 gate, balancing (M3a, M3b, M4) and 50+ fps (M5).
 
 | # | Deliverable | Done when |
 |---|---|---|
@@ -48,7 +51,7 @@ M3b depends on M3a. M4 depends only on M2, so it can be done before or alongside
 
 **Status: built, waiting for a run on the laptop.** The [trial](06-testing.md#running-the-m1-trial) measures everything here except swaps, which someone has to watch for.
 
-This is a go/no-go point. No game work starts until it passes, because everything depends on tracking quality.
+Everything depends on tracking quality, so this was planned as a go/no-go point before any game work. It was decided to build the games first and run the gate afterwards. If the gate fails, the detectors and the balance numbers change; the games should not have to.
 
 | Measure | Target |
 |---|---|
@@ -80,5 +83,5 @@ If it misses, try these in order and measure again after each:
 
 ## Needed from you
 
-- The laptop's processor, graphics chip and webcam model, before M1
-- Two people for about 30 minutes at M1, M3a and M4, following the [play-test checklist](06-testing.md#play-test-checklist)
+- The laptop's processor, graphics chip and webcam model
+- Two people for about an hour, following [testing on the camera machine](06-testing.md#testing-on-the-camera-machine)

@@ -28,6 +28,8 @@ Passing tests on the VM do not show that camera play works. Only the laptop can 
 
 In the penalty game, the dodge keys aim the kick or choose the dive.
 
+Adding `?speed=4` to the address runs matches faster, up to 20. The browser tests use it.
+
 **Recordings:** real body-point sequences captured on the laptop and replayed anywhere.
 
 ## Automated tests
@@ -47,11 +49,20 @@ In the penalty game, the dodge keys aim the kick or choose the dive.
 
 Trial recordings from M1 live in `tests/fixtures/`. `pnpm test` scores every one with the current detectors, and fails if one drops below the [M1 gate](01-build-plan.md#m1-gate). There are none yet. Record at least two people of different heights, one of them left-handed if possible. Keep some recordings out of tuning, so that the results are honest.
 
-## Running the M1 trial
+## Testing on the camera machine
 
-On the laptop, in the project folder:
+Nothing here has been tried with real players yet. Go in this order, because each part depends on the one before.
 
-1. Run `pnpm install`, then `pnpm dev`, and open the `localhost` address it prints. If the model download is blocked, copy `public/mediapipe/` from a machine that has it.
+1. **Set up.** Copy the project without `node_modules`, or clone it. Run `pnpm install`, `pnpm build` and `pnpm preview`, and open the `localhost` address it prints. If the model download is blocked, copy `public/mediapipe/` from a machine that has it.
+2. **Check the speed.** Start any game and press the key left of `1`. Below 24 poses/s, choose the fast tracking model or a smaller camera picture in Settings. Below 50 fps, lower the graphics.
+3. **Measure tracking** with the [M1 trial](#running-the-m1-trial).
+4. **Play** through the [checklist](#play-test-checklist).
+
+For each problem, note the game, what you did, and what the screen showed. Recordings from the lab are the most useful, because detection can be tuned from them on any machine.
+
+### Running the M1 trial
+
+1. In the menu, open **Tracking lab**.
 2. Press **Use camera** and allow it. Stand side by side, about 2.5 to 3 m away, with your whole bodies in view.
 3. Stand still in your fighting stance until the message disappears. Check that the lab shows the correct leading hand for each player. If not, set it and press **Calibrate again**.
 4. Note the poses per second. Below 24, try the `lite` model, then 480p.
@@ -63,7 +74,7 @@ A failed trial is still useful: its recording shows exactly what to tune.
 
 ## Play-test checklist
 
-Run on the laptop at M1, M3a, M3b, M4 and M5. Write down the numbers, not just pass or fail.
+Write down the numbers, not just pass or fail.
 
 **Before starting**
 - [ ] Laptop model, processor, graphics chip, webcam and browser noted
@@ -93,6 +104,9 @@ Run on the laptop at M1, M3a, M3b, M4 and M5. Write down the numbers, not just p
 - [ ] Full shootout, two players, then solo
 - [ ] Aim matches the kick; saves feel possible but not easy
 - [ ] Roles swap correctly while players stay in place
+
+**Dodge Ball (M6)**
+- [ ] Leaning and ducking avoid the balls; the speed-up feels fair
 
 **Performance (M5)**
 - [ ] 50+ fps in the production build with two players tracked, measured over 10 minutes

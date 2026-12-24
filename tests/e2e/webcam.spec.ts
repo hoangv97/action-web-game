@@ -17,7 +17,7 @@ test('the camera runs in a worker and nothing is sent to other sites', async ({ 
       return route.abort();
     },
   );
-  await page.goto('/');
+  await page.goto('/#lab');
   await page.selectOption('#model', 'lite');
   await page.selectOption('#delegate', 'CPU');
   await page.selectOption('#resolution', '480');

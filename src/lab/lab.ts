@@ -1,7 +1,10 @@
 import { PLAYER_IDS, type GestureEvent, type GestureId, type PlayerId } from '../core/input';
-import { Figure } from '../render/figure';
-import { PALETTE } from '../render/palette';
-import { Stage } from '../render/stage';
+import { CylinderGeometry } from 'three';
+import { Avatar } from '../render/avatar';
+import { addLights, part, solid } from '../render/kit';
+import { OUTFITS, PALETTE } from '../render/palette';
+import { newView, Stage } from '../render/stage';
+import { problemText } from '../ui/app';
 import { Pipeline, type PipelineResult } from '../vision/pipeline';
 import { parseRecording, Recorder, RecordingSource, type MoveKind, type Recording } from '../vision/recording';
 import { connectKeyboard, KeyboardPlayer, P1_KEYS, P2_KEYS } from '../vision/simulator/keyboard';
@@ -61,14 +64,16 @@ function describe(event: GestureEvent): string {
 
 /** The M1 screen: shows what tracking sees, records it, and scores the scripted trial. */
 export class Lab {
-  private readonly stage = new Stage(element('stage'));
-  private readonly figures = { p1: new Figure(PALETTE.p1), p2: new Figure(PALETTE.p2) };
-  private readonly canvas = element<HTMLCanvasElement>('overlay');
+  private readonly figures = {
+    p1: new Avatar(OUTFITS.p1, { handWear: 'gloves', quality: 'high' }),
+    p2: new Avatar(OUTFITS.p2, { handWear: 'gloves', quality: 'high' }),
+  };
+  private readonly canvas: HTMLCanvasElement;
 
   private source: PoseSource | null = null;
   private disconnectKeys: (() => void) | null = null;
   private players: 1 | 2 = 2;
-  private pipeline = this.newPipeline();
+  private pipeline: Pipeline;
   private lastFrameMs = 0;
   private frameTimes: number[] = [];
   private lostCount = 0;
@@ -77,8 +82,18 @@ export class Lab {
   private recorder: Recorder | null = null;
   private trial: { runner: TrialRunner; seen: SeenEvent[] } | null = null;
 
-  constructor() {
-    this.stage.scene.add(this.figures.p1.root, this.figures.p2.root);
+  constructor(root: HTMLElement) {
+    root.className = 'lab';
+    root.append(element<HTMLTemplateElement>('lab-template').content);
+    this.canvas = element<HTMLCanvasElement>('overlay');
+    this.pipeline = this.newPipeline();
+    const view = newView();
+    view.camera.position.set(0, 1.5, 4.6);
+    view.camera.lookAt(0, 0.9, 0);
+    addLights(view.scene, 'high', { from: [2, 5, 4], reach: 3 });
+    const floor = solid([part(new CylinderGeometry(2.4, 2.6, 0.2, 10), PALETTE.mid, { at: [0, -0.1, 0] })]);
+    view.scene.add(floor, this.figures.p1.root, this.figures.p2.root);
+    new Stage(element('stage'), 'high').show(view, () => {});
     const on = (id: string, action: () => void | Promise<void>) =>
       element(id).addEventListener('click', () => {
         // Give the keyboard back to the simulated players.
@@ -108,7 +123,6 @@ export class Lab {
   }
 
   async start(): Promise<void> {
-    this.stage.run();
     await this.useSimulator();
   }
 
@@ -385,12 +399,4 @@ export class Lab {
     setText('error', problemText(error));
     element('error').hidden = false;
   }
-}
-
-function problemText(error: unknown): string {
-  const name = error instanceof DOMException ? error.name : '';
-  if (name === 'NotAllowedError') return 'The browser blocked the camera. Allow it for this page, then press Use camera again.';
-  if (name === 'NotFoundError') return 'No camera was found. Connect one, then press Use camera again.';
-  if (name === 'NotReadableError') return 'Another app is using the camera. Close it, then press Use camera again.';
-  return error instanceof Error ? error.message : String(error);
 }

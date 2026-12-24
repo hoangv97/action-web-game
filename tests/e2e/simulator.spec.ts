@@ -9,7 +9,7 @@ test.beforeEach(async ({ page }) => {
   page.on('console', (message) => {
     if (message.type() === 'error') problems.push(message.text());
   });
-  await page.goto('/');
+  await page.goto('/#lab');
   await expect(page.locator('#stage canvas')).toBeVisible();
   await expect(page.locator('body')).toHaveAttribute('data-phase', 'ready', { timeout: 15_000 });
 });

@@ -41,6 +41,8 @@ export interface PlayerInput {
   present: boolean;
   /** Smoothed joints, for the avatar. */
   pose: BodyPose;
+  /** The front hand, which throws the jab. */
+  lead: Hand;
   guard: boolean;
   /** -1..1 from neutral. */
   lean: Vec2;

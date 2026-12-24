@@ -24,6 +24,8 @@ export function drawOverlay(
   frame: PoseFrame,
   tracked: TrackedPlayer[],
   video: HTMLVideoElement | null,
+  /** Draws this many outlines to stand in. */
+  places = 0,
 ): void {
   const context = canvas.getContext('2d');
   if (!context) return;
@@ -38,6 +40,13 @@ export function drawOverlay(
     context.scale(-1, 1);
     context.drawImage(video, -width, 0, width, height);
     context.restore();
+  }
+
+  context.strokeStyle = 'rgb(244 239 230 / 55%)';
+  context.lineWidth = 2;
+  for (let i = 0; i < places; i++) {
+    const x = places === 1 ? width / 2 : width * (i === 0 ? 0.3 : 0.7);
+    context.strokeRect(x - height * 0.2, height * 0.06, height * 0.4, height * 0.9);
   }
 
   // Only the picture is flipped. Text is not.

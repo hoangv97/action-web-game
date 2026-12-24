@@ -39,16 +39,17 @@ Exact versions are pinned in the lockfile. TypeScript stays on 6.0 until `typesc
 
 ```
 src/
-  core/       game loop, screen flow, event bus, audio, settings, storage
-  vision/     PoseSource implementations, worker, tracker, calibration
+  core/       game and input types, game loop, input buffer, puppet, audio, storage
+  vision/     PoseSource implementations, worker, tracker, calibration, setup check, session
   gestures/   pure detectors, plus thresholds
   lab/        tracking lab: overlay, recorder, scored trial
   render/     Three.js setup, low-poly palette and materials, avatar parts, effects
-  ui/         menu, camera setup, HUD, results
+  ui/         the app and its screen flow, HUD, settings
   games/
     registry.ts
     boxing/   rules, view, punch table, lessons/
     penalty/  rules, view
+    dodgeball/
 public/       pose model and WASM files
 tests/        unit, recorded fixtures, e2e
 ```
@@ -60,6 +61,8 @@ tests/        unit, recorded fixtures, e2e
 3. **Detectors are pure.** The same pose history always gives the same result, so recordings make reliable tests.
 4. **Randomness comes from `ctx.rng`.** A seeded match can be replayed exactly.
 5. **Computer opponents produce `PlayerInput` too.** Game rules cannot tell a person from the computer.
+
+The `Puppet` in `core/` is a body moved by code. The simulator, computer opponents and the boxing coach all use it, so a move looks the same everywhere.
 
 ## Shared types
 
@@ -86,6 +89,7 @@ interface PlayerInput {
   id: PlayerId;
   present: boolean;                      // false while tracking is lost
   pose: BodyPose;                        // smoothed joints, drives the avatar
+  lead: Hand;                            // the front hand, which throws the jab
   guard: boolean;
   lean: { x: number; y: number };        // -1..1 from neutral
   hands: Record<Hand, { x: number; y: number }>;  // relative to shoulders, in arm lengths
@@ -110,16 +114,25 @@ Directions in `PlayerInput` are as seen on the mirrored screen: x is positive to
 
 ```ts
 type GameModeId = string;                // 'versus', 'solo', 'practice', ...
-interface GameMode { id: GameModeId; title: string; players: { min: number; max: number }; }
+interface GameMode {
+  id: GameModeId;
+  title: string;
+  players: { min: 1 | 2; max: 1 | 2 };
+  optionsTitle?: string;
+  options?: (storage: GameStorage) => ModeOption[];   // e.g. lessons or difficulty levels
+}
+interface ModeOption { id: string; title: string; detail?: string; stars?: number; }
 
 interface GameDefinition {
   id: string;
   title: string;
+  summary: string;
   players: { min: number; max: number };
   body: 'upper' | 'full';                // drives the camera setup check
   gestures: GestureId[];                 // only these detectors run
   modes: GameMode[];                     // shown in the menu
-  create(ctx: GameContext, mode: GameModeId): Game;
+  firstTime?: { text: string; mode: GameModeId; option: string };  // offered once to new players
+  create(ctx: GameContext, mode: GameModeId, option?: string): Game;
 }
 
 interface Game {
@@ -131,14 +144,23 @@ interface Game {
 
 interface GameContext {
   scene: Scene;                          // Three.js scene owned by this game
-  camera: Camera;
+  camera: PerspectiveCamera;
   audio: AudioPlayer;
   hud: Hud;
   rng: () => number;
   storage: GameStorage;                  // saved on this device, separate per game
+  inputDelay: () => number;              // how far behind the camera is, in seconds
+  quality: Quality;                      // 'high' | 'medium' | 'low'
+  reducedMotion: boolean;
 }
 
-interface GameResult { winner: PlayerId | 'draw' | null; scores: Partial<Record<PlayerId, number>>; }
+interface GameResult {
+  winner: PlayerId | 'draw' | null;
+  scores: Partial<Record<PlayerId, number>>;
+  headline: string;
+  details?: string[];
+  stars?: number;
+}
 ```
 
 ## Timing
@@ -155,7 +177,9 @@ Menu -> game and mode -> safety + camera setup -> calibration -> countdown -> pl
                                                                     +-- pause <--+  player lost
 ```
 
-Calibration is kept between rematches and repeated when the players change.
+Calibration is kept between rematches. **New players** on the results screen and **Measure players again** on the pause screen repeat it.
+
+The tracking lab is a separate page at `/#lab`.
 
 ## Privacy
 

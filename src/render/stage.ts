@@ -1,59 +1,71 @@
-import {
-  AmbientLight,
-  Color,
-  CylinderGeometry,
-  DirectionalLight,
-  Mesh,
-  MeshStandardMaterial,
-  PerspectiveCamera,
-  Scene,
-  WebGLRenderer,
-} from 'three';
+import { Color, PerspectiveCamera, Scene, WebGLRenderer } from 'three';
+import type { Quality } from '../core/game';
 import { PALETTE } from './palette';
 
-/** The scene, camera and lights. Throws if the browser cannot do WebGL. */
+export interface View {
+  scene: Scene;
+  camera: PerspectiveCamera;
+}
+
+export function newView(background: number = PALETTE.dark): View {
+  const scene = new Scene();
+  scene.background = new Color(background);
+  return { scene, camera: new PerspectiveCamera(40, 1, 0.1, 120) };
+}
+
+/** Views are designed for this shape. Narrower windows zoom out to fit. */
+const DESIGN_ASPECT = 16 / 9;
+
+/** The 3D canvas. Shows one view at a time. Throws if the browser cannot do WebGL. */
 export class Stage {
-  readonly scene = new Scene();
-  private readonly camera = new PerspectiveCamera(40, 1, 0.1, 50);
   private readonly renderer: WebGLRenderer;
+  private view: View | null = null;
+  private onPicture: (seconds: number) => void = () => {};
 
-  constructor(private readonly container: HTMLElement) {
-    this.renderer = new WebGLRenderer({ antialias: true });
-    this.renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
-    this.renderer.shadowMap.enabled = true;
+  constructor(
+    private readonly container: HTMLElement,
+    quality: Quality,
+  ) {
+    this.renderer = new WebGLRenderer({ antialias: quality !== 'low', powerPreference: 'high-performance' });
+    this.setQuality(quality);
     container.append(this.renderer.domElement);
-
-    this.scene.background = new Color(PALETTE.dark);
-    this.camera.position.set(0, 1.5, 4.6);
-    this.camera.lookAt(0, 0.9, 0);
-
-    const sun = new DirectionalLight(0xffffff, 2.6);
-    sun.position.set(2, 5, 4);
-    sun.castShadow = true;
-    sun.shadow.mapSize.set(1024, 1024);
-    this.scene.add(sun, new AmbientLight(0xffffff, 1.1));
-
-    const floor = new Mesh(
-      new CylinderGeometry(2.4, 2.6, 0.2, 10),
-      new MeshStandardMaterial({ color: PALETTE.mid, flatShading: true }),
-    );
-    floor.position.y = -0.16;
-    floor.receiveShadow = true;
-    this.scene.add(floor);
-
     new ResizeObserver(() => this.resize()).observe(container);
+    let last = performance.now();
+    this.renderer.setAnimationLoop((now: number) => {
+      const seconds = Math.max(0, now - last) / 1000;
+      last = now;
+      this.onPicture(seconds);
+      if (this.view) this.renderer.render(this.view.scene, this.view.camera);
+    });
+  }
+
+  show(view: View, onPicture: (seconds: number) => void): void {
+    this.view = view;
+    this.onPicture = onPicture;
     this.resize();
   }
 
-  run(): void {
-    this.renderer.setAnimationLoop(() => this.renderer.render(this.scene, this.camera));
+  setQuality(quality: Quality): void {
+    const limit = { high: 2, medium: 1.25, low: 0.75 }[quality];
+    this.renderer.setPixelRatio(Math.min(window.devicePixelRatio, limit));
+    this.renderer.shadowMap.enabled = quality !== 'low';
+    this.resize();
+  }
+
+  /** Cost of the last picture, for the performance readout. */
+  get cost(): { calls: number; triangles: number } {
+    const { calls, triangles } = this.renderer.info.render;
+    return { calls, triangles };
   }
 
   private resize(): void {
-    const { clientWidth, clientHeight } = this.container;
-    if (!clientWidth || !clientHeight) return;
-    this.camera.aspect = clientWidth / clientHeight;
-    this.camera.updateProjectionMatrix();
-    this.renderer.setSize(clientWidth, clientHeight);
+    const { clientWidth: width, clientHeight: height } = this.container;
+    if (!width || !height) return;
+    this.renderer.setSize(width, height);
+    if (!this.view) return;
+    const { camera } = this.view;
+    camera.aspect = width / height;
+    camera.zoom = Math.min(1, camera.aspect / DESIGN_ASPECT);
+    camera.updateProjectionMatrix();
   }
 }
